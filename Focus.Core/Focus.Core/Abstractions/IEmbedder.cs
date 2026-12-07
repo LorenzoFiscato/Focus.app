@@ -1,9 +1,8 @@
 ﻿namespace Focus.Core.Abstractions;
 
-//Trasforma un testo in un vettore di significato
+// Trasforma un testo in un vettore di significato (1024 per BGE-M3)
 public interface IEmbedder
 {
-    //Lunghezza del vettore restituito (384 per MiniLM)
     int Dimensions { get; }
 
     float[] Embed(string text);

@@ -5,9 +5,9 @@ public static class ModelPaths
 {
     public static string Models { get; } = Trova();
 
-    public static string EmbeddingModel => Path.Combine(Models, "embedding", "model_optimized.onnx");
+    public static string EmbeddingModel => Path.Combine(Models, "embedding", "model.int8.onnx");
     public static string EmbeddingTokenizer => Path.Combine(Models, "embedding", "sentencepiece.bpe.model");
-    public static string WhisperModel => Path.Combine(Models, "whisper", "ggml-base.bin");
+    public static string WhisperModel => Path.Combine(Models, "whisper", "ggml-small-q5_1.bin");
 
     private static string Trova()
     {
