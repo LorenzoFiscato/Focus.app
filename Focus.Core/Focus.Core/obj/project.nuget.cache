@@ -1,0 +1,13 @@
+{
+  "version": 2,
+  "dgSpecHash": "CsZ5i9/h2qg=",
+  "success": true,
+  "projectFilePath": "C:\\Users\\Thermal\\RiderProjects\\Focus.app\\Focus.Core\\Focus.Core\\Focus.Core.csproj",
+  "expectedPackageFiles": [
+    "C:\\Users\\Thermal\\.nuget\\packages\\microsoft.ml.onnxruntime\\1.32.0\\microsoft.ml.onnxruntime.1.32.0.nupkg.sha512",
+    "C:\\Users\\Thermal\\.nuget\\packages\\microsoft.ml.onnxruntime.managed\\1.32.0\\microsoft.ml.onnxruntime.managed.1.32.0.nupkg.sha512",
+    "C:\\Users\\Thermal\\.nuget\\packages\\microsoft.ml.tokenizers\\3.0.0\\microsoft.ml.tokenizers.3.0.0.nupkg.sha512",
+    "C:\\Users\\Thermal\\.nuget\\packages\\system.numerics.tensors\\9.0.0\\system.numerics.tensors.9.0.0.nupkg.sha512"
+  ],
+  "logs": []
+}
