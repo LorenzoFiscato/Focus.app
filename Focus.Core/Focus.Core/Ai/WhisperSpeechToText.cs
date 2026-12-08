@@ -41,7 +41,7 @@ public sealed class WhisperSpeechToText : ISpeechToText, IDisposable
     {
         var builder = _factory.CreateBuilder()
             .WithLanguage(language)
-            .WithPrompt("Inizia, attività, ferma, pausa, stop, riprendi, modalità, interrompi, stato, basta");
+            .WithPrompt("Inizia attività, ferma attività, stato attività, inizia modalità, smetti attività, comincia modalità, pausa, stop, riprendi, modalità, interrompi, basta");
         
 
         using var processor = builder.Build();

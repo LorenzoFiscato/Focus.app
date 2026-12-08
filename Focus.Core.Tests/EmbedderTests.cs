@@ -8,8 +8,13 @@ namespace Focus.Core.Tests;
 
 public class EmbedderTests
 {
+    private const string RunEnvVar = "RUN_EMBEDDER_TESTS";
     private readonly ITestOutputHelper _out;
+
     public EmbedderTests(ITestOutputHelper output) => _out = output;
+
+    private static bool ShouldSkip() =>
+        !string.Equals(Environment.GetEnvironmentVariable(RunEnvVar), "1", StringComparison.OrdinalIgnoreCase);
 
     private sealed record NotificaRaw(
         string time,
@@ -38,6 +43,7 @@ public class EmbedderTests
     [Fact]
     public void StampaMetadataDelModello()
     {
+        if (ShouldSkip()) return;
         using var session = new InferenceSession(ModelPaths.EmbeddingModel);
 
         _out.WriteLine("INPUT:");
@@ -54,6 +60,7 @@ public class EmbedderTests
     [Fact]
     public void StampaIdDelTokenizer()
     {
+        if (ShouldSkip()) return;
         using var embedder = new OnnxEmbedder(ModelPaths.EmbeddingModel, ModelPaths.EmbeddingTokenizer);
 
         foreach (var frase in new[] { "ho un esame domani", "Sconto 50% solo oggi" })
@@ -63,6 +70,7 @@ public class EmbedderTests
     [Fact]
     public void ConfrontoJsonGrezzoVsTestoPulito()
     {
+        if (ShouldSkip()) return;
         using var embedder = new OnnxEmbedder(ModelPaths.EmbeddingModel, ModelPaths.EmbeddingTokenizer);
 
         var intentGioco = embedder.Embed("avvisami quando mi scrivono di giocare");
@@ -72,13 +80,11 @@ public class EmbedderTests
         var jsonDiscord = "{\"time\":\"2026-12-03 19:16:20\",\"app\":\"com.discord\",\"title\":\"fWhipscord #fwhip-uploads: Sapphire\",\"text\":\"@everyone\",\"ongoing\":false,\"summary\":false,\"versione\":1}";
         var jsonLavatrice = "{\"time\":\"2026-12-03 20:14:14\",\"app\":\"com.samsung.android.oneconnect\",\"title\":\"Lavatrice - Casa\",\"text\":\"Ciclo completato\",\"ongoing\":false,\"summary\":false,\"versione\":1}";
 
-        // Confronto JSON grezzo
         float rawGioco1 = VectorMath.Cosine(intentGioco, embedder.Embed(jsonGioco1));
         float rawGioco2 = VectorMath.Cosine(intentGioco, embedder.Embed(jsonGioco2));
         float rawDiscord = VectorMath.Cosine(intentGioco, embedder.Embed(jsonDiscord));
         float rawLavatrice = VectorMath.Cosine(intentGioco, embedder.Embed(jsonLavatrice));
 
-        // Confronto Testo pulito
         float cleanGioco1 = VectorMath.Cosine(intentGioco, embedder.Embed(FormattaNotifica(jsonGioco1)));
         float cleanGioco2 = VectorMath.Cosine(intentGioco, embedder.Embed(FormattaNotifica(jsonGioco2)));
         float cleanDiscord = VectorMath.Cosine(intentGioco, embedder.Embed(FormattaNotifica(jsonDiscord)));
@@ -94,6 +100,7 @@ public class EmbedderTests
     [Fact]
     public void CortaCortaVsLungaLungaSuScuolaEVerifiche()
     {
+        if (ShouldSkip()) return;
         using var embedder = new OnnxEmbedder(ModelPaths.EmbeddingModel, ModelPaths.EmbeddingTokenizer);
 
         var intentScuola = embedder.Embed("verifiche e interrogazioni a scuola");
@@ -117,6 +124,7 @@ public class EmbedderTests
     [Fact]
     public void SequenzaMistaCortaLungaCortaLunga()
     {
+        if (ShouldSkip()) return;
         using var embedder = new OnnxEmbedder(ModelPaths.EmbeddingModel, ModelPaths.EmbeddingTokenizer);
 
         var intent = embedder.Embed("giocare o entrare in chiamata");

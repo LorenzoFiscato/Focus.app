@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("Focus.Core.Tests")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+ce9e4398eb8f4b84f730465044ef0fa1f34788da")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+29c932b8b9cee17d6d0e9fbbcab1eed63e98639e")]
 [assembly: System.Reflection.AssemblyProductAttribute("Focus.Core.Tests")]
 [assembly: System.Reflection.AssemblyTitleAttribute("Focus.Core.Tests")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
