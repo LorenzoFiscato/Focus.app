@@ -1,5 +1,6 @@
-﻿models/
-data/
+﻿/Models/
+/models/
+/data/
 .idea/
 bin/
-obj/Models/
+obj/
