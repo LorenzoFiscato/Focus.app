@@ -1,4 +1,5 @@
 using System.Numerics.Tensors;
+using System.Runtime.InteropServices;
 
 namespace Focus.Core.Ai;
 
@@ -34,4 +35,6 @@ public class FeatureBuilder
 
         return features;
     }
+    
+    public static int FeatureLight(int embeddingDimensions) => embeddingDimensions * 4 + 1;
 }

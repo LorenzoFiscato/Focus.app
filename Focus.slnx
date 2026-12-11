@@ -3,4 +3,5 @@
     <Project Path="Focus.Core/Focus.Core/Focus.Core.csproj" />
   </Folder>
   <Project Path="Focus.Core.Tests/Focus.Core.Tests.csproj" />
+  <Project Path="Focus.Training/Focus.Training.csproj" />
 </Solution>
