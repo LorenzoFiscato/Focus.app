@@ -1,6 +1,6 @@
 namespace Focus.Core.Models;
 
-public enum CommanAction
+public enum CommandAction
 {
     Unknown,
     StartActivity, 
