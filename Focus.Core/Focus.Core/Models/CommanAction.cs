@@ -2,10 +2,10 @@ namespace Focus.Core.Models;
 
 public enum CommandAction
 {
-    Unknown,
-    StartActivity, 
-    StopActivity, 
-    PauseActivity, 
-    ResumeActivity,
-    FilteredNotification
+    non_capito,
+    inizia_attivita, 
+    ferma_attivita, 
+    pausa_attivita, 
+    riprendi_attivita,
+    notifiche_filtrate
 }

@@ -1,7 +1,7 @@
 ﻿using System.Globalization;
 using System.Text;
 
-namespace Focus.Training.Commands;
+namespace Focus.Training;
 
 /// <summary>
 /// Genera il dataset testuale per l'AI dei comandi (testo -> azione).
@@ -83,7 +83,7 @@ public static class CommandDatasetGenerator
             "riprendi", "riprendi attività", "riprendi l'attività", "riprendiamo", "riprendiamo l'attività",
             "ricomincia", "ricomincia l'attività", "continua", "continua l'attività", "riattiva l'attività",
             "riprendi adesso", "torna all'attività", "togli la pausa", "fine pausa", "esci dalla pausa",
-            "ho finito la pausa", "basta pausa",
+            "ho finito la pausa", "basta pausa","termina pausa"
         },
         [Filtered] = new[]
         {
@@ -104,7 +104,7 @@ public static class CommandDatasetGenerator
             "ciao", "grazie", "sì", "no", "boh", "ok", "allora", "mhm", "attività", "modalità", "la modalità",
             // comandi di altre app con le stesse parole (negativi difficili)
             "ferma la musica", "metti in pausa la musica", "riprendi la canzone", "avvia la navigazione",
-            "interrompi il download", "inizia una chiamata", "avvia il timer", "ferma il timer",
+            "interrompi il download", "inizia una chiamata","avvia navigazione","comincia navigazione","termina navigazione","apri whatsapp",
             // azioni che l'app NON supporta (niente durate, niente elenco, niente gestione)
             "aggiungi dieci minuti", "aggiungi un quarto d'ora", "prolunga l'attività", "allunga l'attività",
             "quanto manca alla fine", "quanto tempo manca", "quali attività ho", "elenca le attività",
@@ -124,6 +124,21 @@ public static class CommandDatasetGenerator
         "lavoro profondo", "lezione", "tesi", "progetto", "concentrazione", "lettura serale", "famiglia",
         "amici", "pranzo", "colazione", "riposino", "disegno", "fotografia", "cucito", "bricolage",
         "scacchi", "inglese", "matematica", "università", "ufficio", "casa", "weekend", "sera",
+        // piu' nomi: il modello deve imparare a IGNORARE il nome e funzionare con quelli mai visti
+        "fisica", "chimica", "biologia", "storia", "filosofia", "letteratura", "latino", "statistica",
+        "economia", "diritto", "anatomia", "informatica", "algoritmi", "basi di dati", "analisi", "geometria",
+        "spagnolo", "tedesco", "francese", "scrittura creativa", "blog", "podcast", "montaggio video",
+        "grafica", "design", "revisione codice", "sviluppo", "email", "report", "presentazione", "colloquio",
+        "brainstorming", "pianificazione", "contabilità", "telefonate", "clienti", "formazione", "corso online",
+        "webinar", "laboratorio", "tirocinio", "seminario", "pesi", "cardio", "crossfit", "pilates", "boxe",
+        "calcio", "basket", "tennis", "padel", "arrampicata", "escursione", "trekking", "sci", "surf", "danza",
+        "canto", "batteria", "violino", "ukulele", "composizione", "ascolto", "ricamo", "maglia", "modellismo",
+        "puzzle", "origami", "orto", "piante", "cura della casa", "bucato", "spesa", "riordino",
+        "bilancio familiare", "tasse", "burocrazia", "viaggio in treno", "viaggio in auto", "pendolarismo",
+        "sonno profondo", "nanna", "pisolino", "notte", "mattina", "pomeriggio", "tempo con i figli",
+        "compiti dei bambini", "giochi da tavolo", "cena con amici", "aperitivo", "festa", "cinema",
+        "serie tv", "teatro", "museo", "visita", "appuntamento", "lavoro creativo", "studio di gruppo",
+        "preparazione esame", "ripasso notturno", "lettura veloce", "scrittura tesi",
     };
 
     private static readonly string[] Prefixes =
@@ -131,6 +146,10 @@ public static class CommandDatasetGenerator
 
     private static readonly string[] Suffixes =
         { " per favore", " grazie", " adesso", " ora", " subito" };
+
+    // Per le domande ("da quanto tempo sono in attività", "cosa mi sono perso"): niente "puoi", "adesso", "subito".
+    private static readonly string[] LightPrefixes = { "ok ", "senti ", "ehi ", "allora ", "dai " };
+    private static readonly string[] LightSuffixes = { " per favore", " grazie" };
 
     // Errori tipici (verbi che cambiano forma, come "termina" -> "termino").
     private static readonly Dictionary<string, string> VerbSwaps = new()
@@ -175,7 +194,7 @@ public static class CommandDatasetGenerator
             foreach (var label in Templates.Keys)
             {
                 int target = TargetFor(split, label, o);
-                var texts = GenerateTexts(templateSplit[label][split], nameSplit[split], target, o.NoiseRate, used, rng);
+                var texts = GenerateTexts(label, templateSplit[label][split], nameSplit[split], target, o.NoiseRate, used, rng);
                 foreach (var t in texts)
                 {
                     used.Add(t);
@@ -213,7 +232,7 @@ public static class CommandDatasetGenerator
     }
 
     private static List<string> GenerateTexts(
-        IReadOnlyList<string> templates, IReadOnlyList<string> names, int target,
+        string label, IReadOnlyList<string> templates, IReadOnlyList<string> names, int target,
         double noiseRate, HashSet<string> used, Random rng)
     {
         var result = new HashSet<string>();
@@ -226,7 +245,7 @@ public static class CommandDatasetGenerator
                 ? template.Replace("{n}", names[rng.Next(names.Count)])
                 : template;
 
-            text = Decorate(text, rng);
+            text = Decorate(text, rng, label);
             if (rng.NextDouble() < noiseRate) text = AddNoise(text, rng);
             text = Normalize(text);
 
@@ -255,10 +274,16 @@ public static class CommandDatasetGenerator
     }
 
     // Cortesia davanti e dietro alla frase ("per favore", "grazie", ...).
-    private static string Decorate(string text, Random rng)
+    private static string Decorate(string text, Random rng, string label)
     {
-        if (rng.NextDouble() < 0.30) text = Prefixes[rng.Next(Prefixes.Length)] + text;
-        if (rng.NextDouble() < 0.20) text += Suffixes[rng.Next(Suffixes.Length)];
+        // Le domande e i negativi non vogliono cortesie da imperativo: "puoi da quanto tempo sono in attività subito"
+        // non e' una frase reale e confonde il modello.
+        bool light = label is Status or Filtered or Unknown;
+        var prefixes = light ? LightPrefixes : Prefixes;
+        var suffixes = light ? LightSuffixes : Suffixes;
+
+        if (rng.NextDouble() < 0.30) text = prefixes[rng.Next(prefixes.Length)] + text;
+        if (rng.NextDouble() < 0.20) text += suffixes[rng.Next(suffixes.Length)];
         return text;
     }
 
