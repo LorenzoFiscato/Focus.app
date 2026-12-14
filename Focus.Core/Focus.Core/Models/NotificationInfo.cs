@@ -19,7 +19,7 @@ public sealed record NotificationInfo(
     /// <summary>Notifica che non va mai silenziata, qualunque cosa dica il modello.</summary>
     public bool IsProtected => IsCall || IsAlarm || IsSecurityCode;
 
-    /// <summary>Titolo e testo uniti: è ciò che si dà all'embedder.</summary>
+
     public string FullText =>
         string.Join(". ", new[] { Title, Text }.Where(s => !string.IsNullOrWhiteSpace(s)));
 }
