@@ -1,6 +1,5 @@
 ﻿namespace Focus.Core.Tests;
 
-//Trova la cartella models/ risalendo dalla cartella dei test fino alla radice del repository
 public static class ModelPaths
 {
     public static string Models { get; } = Trova();

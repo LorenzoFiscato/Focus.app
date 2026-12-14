@@ -1,0 +1,17 @@
+{
+  "embedder": "model.int8",
+  "dimensions": 1024,
+  "classes": [
+    "inizia_attivita",
+    "ferma_attivita",
+    "stato_attivita",
+    "pausa_attivita",
+    "riprendi_attivita",
+    "notifiche_filtrate",
+    "non_capito"
+  ],
+  "scoreOrder": "Score[i] e\u0027 il punteggio di classes[i]; usare l\u0027indice del massimo, non PredictedLabel",
+  "threshold": 0.7,
+  "l1": 0,
+  "l2": 0.01
+}

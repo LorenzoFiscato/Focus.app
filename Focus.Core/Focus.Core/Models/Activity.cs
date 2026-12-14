@@ -1,4 +1,4 @@
-namespace Focus.Core.Models;
+﻿namespace Focus.Core.Models;
 
 public enum AggressivenessLevel
 {
@@ -9,47 +9,32 @@ public enum AggressivenessLevel
 
 public sealed record Activity
 {
-    public Guid Id { get; init; }
-    public string Name { get; init; }
-    public string Description { get; init; }
-    public AggressivenessLevel Aggressiveness { get; init; }
-    public IReadOnlySet<string> DistractingApps { get; init; }
-    public bool AudioEnabled { get; init; }
-   
-    public IReadOnlySet<string> Exceptions { get; init; }
+    public Guid Id { get; }
+    public string Name { get; }
+    public string Description { get; }
+    public AggressivenessLevel Aggressiveness { get; }
+    public IReadOnlySet<string> DistractingApps { get; }
+    public bool AudioEnabled { get; }
+    public IReadOnlySet<string> Exceptions { get; }
 
     public Activity(
         Guid id,
         string name,
-        string description,
-        AggressivenessLevel aggressiveness,
+        string description = "",
+        AggressivenessLevel aggressiveness = AggressivenessLevel.Equilibrato,
         IEnumerable<string>? distractingApps = null,
         bool audioEnabled = false,
-        TimeSpan? defaultDuration = null,
         IEnumerable<string>? exceptions = null)
     {
         if (string.IsNullOrWhiteSpace(name))
             throw new ArgumentException("Il nome è obbligatorio.", nameof(name));
 
-        if (defaultDuration is { } duration && duration <= TimeSpan.Zero)
-            throw new ArgumentOutOfRangeException(
-                nameof(defaultDuration),
-                "La durata deve essere maggiore di zero.");
-
         Id = id == Guid.Empty ? Guid.NewGuid() : id;
         Name = name.Trim();
         Description = description?.Trim() ?? "";
         Aggressiveness = aggressiveness;
-
-        DistractingApps = new HashSet<string>(
-            distractingApps ?? [],
-            StringComparer.OrdinalIgnoreCase);
-
+        DistractingApps = new HashSet<string>(distractingApps ?? [], StringComparer.OrdinalIgnoreCase);
         AudioEnabled = audioEnabled;
-        
-
-        Exceptions = new HashSet<string>(
-            exceptions ?? [],
-            StringComparer.OrdinalIgnoreCase);
+        Exceptions = new HashSet<string>(exceptions ?? [], StringComparer.OrdinalIgnoreCase);
     }
 }
