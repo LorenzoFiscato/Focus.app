@@ -238,6 +238,25 @@ switch (task)
             activities, Path.GetFileNameWithoutExtension(modelPath));
         break;
     }
+    
+    case "confronta":
+    {
+        if (!options.TryGetValue("embedding-model", out var modelPath) || !options.TryGetValue("tokenizer", out var tokenizerPath))
+        {
+            Console.WriteLine("Servono --embedding-model <file.onnx> e --tokenizer <file.model>.");
+            return;
+        }
+
+        double? threshold = options.TryGetValue("threshold", out var t) ? double.Parse(t, inv) : null;
+        int maxErrors = options.TryGetValue("max", out var m) ? int.Parse(m) : 40;
+
+        var defaultFile = Path.Combine(dataDir, "comandi_manuale.csv");
+        var csv = options.GetValueOrDefault("file", defaultFile);
+
+        using var embedder = new OnnxEmbedder(modelPath, tokenizerPath);
+        CommandComparisonTest.Run(embedder, Path.Combine(root, "trained"), csv, threshold, maxErrors);
+        break;
+    }
 
     default:
         Console.WriteLine($"Task sconosciuto: {task} (usa dataset, comandi o test).");
