@@ -7,14 +7,24 @@ using Focus.Core.Models;
 namespace Focus.Training;
 
 /// <summary>
-/// Confronta, sulle stesse frasi, tre sistemi: REGOLE, AI (embedding + testa) e IBRIDO (regole, e se non capiscono, AI).
+/// Confronta, sulle stesse frasi, tre sistemi:
+/// - "Regole" (qui classificatore deterministico su centroidi/embedding)
+/// - AI (embedding + testa ONNX)
+/// - Ibrido (AI come motore principale; se l'AI fa non_capito, interviene il classificatore su embedding)
 /// Le righe con etichetta stato_attivita contano come "non capito": l'app non ha più quel comando.
 /// </summary>
 public static class CommandComparisonTest
 {
     private sealed record Row(string Text, CommandAction Expected, CommandAction Rules, CommandAction Ai, CommandAction Hybrid);
 
-    public static void Run(IEmbedder embedder, string trainedDir, string csvPath, double? threshold, int maxErrors)
+    public static void Run(
+        IEmbedder embedder,
+        string trainedDir,
+        string csvPath,
+        double? threshold,
+        int maxErrors,
+        string? trainCsvForCentroids = null,
+        float minCosineSimilarity = 0.65f)
     {
         var metaPath = Path.Combine(trainedDir, "comandi_meta.json");
         if (!File.Exists(csvPath)) { Console.WriteLine($"Manca il file di frasi: {csvPath}"); return; }
@@ -28,18 +38,42 @@ public static class CommandComparisonTest
         if (!File.Exists(headPath)) { Console.WriteLine($"Manca {headPath}."); return; }
 
         using var classifier = new OnnxCommandClassifier(headPath, metaPath, embedder.Dimensions, threshold: threshold);
-        var rules = new RuleCommandRecognizer();
 
         var data = ReadCsv(csvPath);
-        Console.WriteLine($"File: {csvPath} ({data.Count} frasi) | soglia AI {classifier.Threshold:F2}\n");
+        var normTexts = data.Select(d => TextNormalizer.Normalize(d.Text)).ToList();
+
+        var centroidSource = !string.IsNullOrWhiteSpace(trainCsvForCentroids) && File.Exists(trainCsvForCentroids)
+            ? ReadCsv(trainCsvForCentroids)
+            : data;
+
+        var cachePath = Path.Combine(trainedDir, $"emb_cache_{trainedWith}.bin");
+        var cache = new EmbeddingCache(cachePath);
+
+        var allToEmbed = normTexts
+            .Concat(centroidSource.Select(d => TextNormalizer.Normalize(d.Text)))
+            .Distinct();
+        cache.Prepare(allToEmbed, embedder);
+
+        var samples = centroidSource
+            .Where(d => d.Expected != CommandAction.non_capito)
+            .Select(d => (d.Expected, cache.Get(TextNormalizer.Normalize(d.Text))));
+
+        var centroids = EmbeddingCommandRecognizer.BuildCentroids(samples);
+        var embRecognizer = new EmbeddingCommandRecognizer(centroids, minCosineSimilarity);
+
+        Console.WriteLine($"File: {csvPath} ({data.Count} frasi) | soglia AI {classifier.Threshold:F2} | soglia coseno {minCosineSimilarity:F2}\n");
 
         var rows = new List<Row>();
-        foreach (var (text, expected) in data)
+        for (int i = 0; i < data.Count; i++)
         {
-            var norm = TextNormalizer.Normalize(text);
-            var r = rules.Classify(norm).Action;
-            var a = classifier.ClassifyAsync(embedder.Embed(norm)).GetAwaiter().GetResult().Action;
-            var h = r != CommandAction.non_capito ? r : a;
+            var (_, expected) = data[i];
+            var norm = normTexts[i];
+            var emb = cache.Get(norm);
+
+            var r = embRecognizer.Classify(emb).Action;
+            var a = classifier.ClassifyAsync(emb).GetAwaiter().GetResult().Action;
+            // AI-first: l'AI decide se ha superato la soglia; il deterministico subentra solo su non_capito
+            var h = a != CommandAction.non_capito ? a : r;
             rows.Add(new Row(norm, expected, r, a, h));
         }
 
@@ -88,7 +122,7 @@ public static class CommandComparisonTest
         "pausa_attivita" => CommandAction.pausa_attivita,
         "riprendi_attivita" => CommandAction.riprendi_attivita,
         "notifiche_filtrate" => CommandAction.notifiche_filtrate,
-        _ => CommandAction.non_capito  // non_capito e stato_attivita
+        _ => CommandAction.non_capito
     };
 
     private static string Cut(string s, int n) => s.Length <= n ? s : s[..(n - 1)] + "…";
