@@ -209,7 +209,7 @@ switch (task)
 
         double threshold = options.TryGetValue("threshold", out var t)
             ? double.Parse(t, inv)
-            : 0.7;
+            : 0.4;
 
         float l1 = options.TryGetValue("l1", out var s1) ? float.Parse(s1, inv) : 1f;
         float l2 = options.TryGetValue("l2", out var s2) ? float.Parse(s2, inv) : 0.1f;
@@ -228,14 +228,33 @@ switch (task)
             return;
         }
 
-        double threshold = options.TryGetValue("threshold", out var t)
-            ? double.Parse(t, inv)
-            : 0.7;
-
+        double? threshold = options.TryGetValue("threshold", out var t) ? double.Parse(t, inv) : null;
         string exitKeyword = options.GetValueOrDefault("exit", "esci");
+        var activities = options.GetValueOrDefault("activities", "studio,sonno,palestra,lavoro,lettura")
+            .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
 
         using var embedder = new OnnxEmbedder(modelPath, tokenizerPath);
-        RunInteractiveTest(embedder, Path.Combine(root, "trained"), threshold, exitKeyword);
+        CommandFlowTest.Run(embedder, Path.Combine(root, "trained"), threshold, exitKeyword,
+            activities, Path.GetFileNameWithoutExtension(modelPath));
+        break;
+    }
+    
+    case "confronta":
+    {
+        if (!options.TryGetValue("embedding-model", out var modelPath) || !options.TryGetValue("tokenizer", out var tokenizerPath))
+        {
+            Console.WriteLine("Servono --embedding-model <file.onnx> e --tokenizer <file.model>.");
+            return;
+        }
+
+        double? threshold = options.TryGetValue("threshold", out var t) ? double.Parse(t, inv) : null;
+        int maxErrors = options.TryGetValue("max", out var m) ? int.Parse(m) : 40;
+
+        var defaultFile = Path.Combine(dataDir, "comandi_manuale.csv");
+        var csv = options.GetValueOrDefault("file", defaultFile);
+
+        using var embedder = new OnnxEmbedder(modelPath, tokenizerPath);
+        CommandComparisonTest.Run(embedder, Path.Combine(root, "trained"), csv, threshold, maxErrors);
         break;
     }
 

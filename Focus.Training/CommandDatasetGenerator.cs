@@ -1,5 +1,6 @@
 ﻿using System.Globalization;
 using System.Text;
+using Focus.Core.Commands;
 
 namespace Focus.Training;
 
@@ -356,13 +357,7 @@ public static class CommandDatasetGenerator
     /// Minuscolo, senza punteggiatura, spazi puliti. Va tenuta UGUALE al TextNormalizer del core
     /// (quando c'e', usare quello: se differiscono, il modello vede un testo diverso da quello dell'app).
     /// </summary>
-    public static string Normalize(string text)
-    {
-        var sb = new StringBuilder(text.Length);
-        foreach (var c in text.ToLowerInvariant())
-            sb.Append(char.IsLetterOrDigit(c) || c == '\'' ? c : ' ');
-        return string.Join(' ', sb.ToString().Split(' ', StringSplitOptions.RemoveEmptyEntries));
-    }
+    public static string Normalize(string text) => TextNormalizer.Normalize(text);
 
     private static void Shuffle<T>(List<T> list, Random rng)
     {
